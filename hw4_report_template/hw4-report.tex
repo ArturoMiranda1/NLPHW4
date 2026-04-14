@@ -4,7 +4,7 @@
 
 \title{CSCI 2590: Assignment 4}
 
-\author{Full Name \\ Net ID \\ }
+\author{Arturo Miranda \\ MIRANJ17 \\ }
 
 \date{}
 
@@ -15,19 +15,23 @@
 % \section*{Part I. Q1} No written element, submit \texttt{out\_original.txt}  to autograder.
 \section*{Q0. 1.}
 Please provide a link to your github repository, which contains the code for both Part I and Part II. \\
-\url{}
+\url{https://github.com/ArturoMiranda1/NLPHW4}
 \section*{Q2. 1.}
-Describe your transformation of dataset.
+Describe your transformation of dataset:\\
 I designed a typo-based transformation for the IMDB test set. The transformation tokenizes each review and, with probability 0.5, applies character-level noise to alphabetic words of length at least 4. For each selected word, up to 3 characters are replaced with neighboring keys on a QWERTY keyboard. For example, a character such as ``e'' may be replaced by a nearby key such as ``r'', ``d'', ``s'', or ``w''. After these edits, the tokens are detokenized back into a natural sentence.
 This is a reasonable transformation because movie reviews written by real users often contain misspellings and keyboard-adjacent typos, especially in informal settings such as forums, social media, or mobile typing. The transformation preserves most of the original meaning and sentiment while introducing realistic noise that can appear at test time. Unlike random gibberish, the transformed text still resembles plausible human writing.
 % \section*{Part I. Q2. 2. No written element, submit \texttt{out\_transformed.txt} to autograder. }
 \section*{Q3. 1}
 \textbf{Report \& Analysis}
     \begin{itemize}
-        \item Report the accuracy values for both the original and transformed test data evaluations. The model trained on the original training set achieved 93.116\% accuracy on the original test set and 85.764\% accuracy on the transformed test set. After training on the augmented dataset, the model achieved 93.012\% accuracy on the original test set and 87.720\% accuracy on the transformed test set.
-        \item Analyze and discuss the following: (1) Did the model's performance on the transformed test data improve after applying data augmentation? (2) How did data augmentation affect the model's performance on the original test data? Did it enhance or diminish its accuracy? The model's performance on the transformed test set improved after data augmentation, increasing from 85.764\% to 87.720\%, a gain of about 1.96 percentage points. On the original test set, data augmentation caused only a very small decrease in accuracy, from 93.116\% to 93.012\%. Therefore, augmentation improved robustness to the transformed distribution while preserving nearly all of the original in-distribution performance.
-        \item Offer an intuitive explanation for the observed results, considering the impact of data augmentation on model training. An intuitive explanation is that augmentation exposed the model to typo-corrupted reviews during training, which encouraged it to rely less on exact surface forms and more on broader contextual cues that still signal sentiment. Because the augmented data was added to the original training set rather than replacing it, the model was able to improve robustness to noisy text without substantially forgetting how to handle clean reviews.
-        \item Explain one limitation of the data augmentation approach used here to improve performance on out-of-distribution (OOD) test sets. One limitation is that the improvement is likely specific to the transformation used during augmentation. In this case, the model became more robust to keyboard-neighbor typos, but this does not guarantee robustness to other types of distribution shift such as paraphrases, slang, synonym substitutions, or grammatical changes. As a result, the method may improve performance on one narrow OOD setting without yielding broad robustness.
+        \item Report the accuracy values for both the original and transformed test data evaluations:\\
+        The model trained on the original training set achieved 93.116\% accuracy on the original test set and 85.764\% accuracy on the transformed test set. After training on the augmented dataset, the model achieved 93.012\% accuracy on the original test set and 87.720\% accuracy on the transformed test set.
+        \item Analyze and discuss the following: (1) Did the model's performance on the transformed test data improve after applying data augmentation? (2) How did data augmentation affect the model's performance on the original test data? Did it enhance or diminish its accuracy? \\
+        The model's performance on the transformed test set improved after data augmentation, increasing from 85.764\% to 87.720\%, a gain of about 1.96 percentage points. On the original test set, data augmentation caused only a very small decrease in accuracy, from 93.116\% to 93.012\%. Therefore, augmentation improved robustness to the transformed distribution while preserving nearly all of the original in-distribution performance.
+        \item Offer an intuitive explanation for the observed results, considering the impact of data augmentation on model training:\\
+        An intuitive explanation is that augmentation exposed the model to typo-corrupted reviews during training, which encouraged it to rely less on exact surface forms and more on broader contextual cues that still signal sentiment. Because the augmented data was added to the original training set rather than replacing it, the model was able to improve robustness to noisy text without substantially forgetting how to handle clean reviews.
+        \item Explain one limitation of the data augmentation approach used here to improve performance on out-of-distribution (OOD) test sets:\\
+        One limitation is that the improvement is likely specific to the transformation used during augmentation. In this case, the model became more robust to keyboard-neighbor typos, but this does not guarantee robustness to other types of distribution shift such as paraphrases, slang, synonym substitutions, or grammatical changes. As a result, the method may improve performance on one narrow OOD setting without yielding broad robustness.
     \end{itemize}
 \section*{Part II. Q4}
 % 
@@ -152,7 +156,7 @@ Hyperparameters & My best model used AdamW with learning rate \texttt{1e-4}, wei
 \section*{Q7.}
 
 Provide a link to a Google Drive that contains a model checkpoint used to generate outputs you have submitted. 
-\url{}
+\url{https://drive.google.com/file/d/1cFEFnXHdxqVnLvZeRUg4K_T7GtCwxLUi/view?usp=drive_link}
 
 The submitted test outputs were generated using the best checkpoint from the \texttt{prompt\_beam\_ep15} experiment.
 
@@ -172,14 +176,13 @@ ChatGPT / Codex
 
 \noindent\textbf{2. How AI Was Used} \\
 Describe how you used AI (e.g., debugging, explaining concepts, generating code). \\
-I used AI assistance to inspect the assignment files, understand which starter-code components were incomplete, debug implementation issues, and help patch missing functionality in the training and evaluation pipeline. I also used AI assistance to summarize experiment results and organize the final writeup.
+I used AI assistance to inspect the assignment files, understand which starter-code components were incomplete (I started the hw before using the AI), debug implementation issues, I also used AI assistance to organize the final writeup.
 
 
 \noindent\textbf{3. Example Prompts / Interactions} \\
 Provide 1--3 representative prompts or queries you used. \\
 1. ``Check this homework PDF and tell me what I have implemented so far.'' \\
-2. ``Help me finish the Part 2 T5 training, evaluation, and inference code.'' \\
-3. ``Adapt the evaluation command to use my best model and explain what to submit.''
+2. ``Tell me where to paste my results in the .tex file''
 
 
 \section*{Extra Credit: Vibe Jam user study}

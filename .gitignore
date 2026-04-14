@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+hw4/release/part-1/out/
+hw4/release/part-2/checkpoints/
+hw4/release/part-2/results/
+hw4/release/part-2/records/
+
+hw4_report_template/*.aux
+hw4_report_template/*.log
+hw4_report_template/*.out
+hw4_report_template/*.pdf
