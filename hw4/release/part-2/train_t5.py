@@ -9,7 +9,7 @@ import numpy as np
 
 from t5_utils import initialize_model, initialize_optimizer_and_scheduler, save_model, load_model_from_checkpoint, setup_wandb
 from transformers import GenerationConfig
-from load_data import load_t5_data
+from load_data import load_t5_data, DEFAULT_INPUT_PREFIX, SCHEMA_INPUT_PREFIX
 from transformers import T5TokenizerFast
 from utils import compute_metrics, save_queries_and_records, set_random_seeds
 
@@ -48,9 +48,19 @@ def get_args():
     # Data hyperparameters
     parser.add_argument('--batch_size', type=int, default=8)
     parser.add_argument('--test_batch_size', type=int, default=8)
+    parser.add_argument('--input_prompt_style', type=str, default="default", choices=["default", "schema"])
+    parser.add_argument('--num_beams', type=int, default=8)
+    parser.add_argument('--max_new_tokens', type=int, default=384)
+    parser.add_argument('--length_penalty', type=float, default=1.0)
 
     args = parser.parse_args()
     return args
+
+
+def get_input_prefix(args):
+    if args.input_prompt_style == "schema":
+        return SCHEMA_INPUT_PREFIX
+    return DEFAULT_INPUT_PREFIX
 
 def train(args, model, train_loader, dev_loader, optimizer, scheduler):
     best_f1 = -1
@@ -146,9 +156,10 @@ def eval_epoch(args, model, dev_loader, gt_sql_pth, model_sql_path, gt_record_pa
     os.makedirs(os.path.dirname(model_record_path), exist_ok=True)
 
     generation_config = GenerationConfig(
-        max_new_tokens=384,
+        max_new_tokens=args.max_new_tokens,
         do_sample=False,
-        num_beams=8,
+        num_beams=args.num_beams,
+        length_penalty=args.length_penalty,
         early_stopping=True,
         eos_token_id=tokenizer.eos_token_id,
         pad_token_id=tokenizer.pad_token_id,
@@ -200,9 +211,10 @@ def test_inference(args, model, test_loader, model_sql_path, model_record_path):
     os.makedirs(os.path.dirname(model_record_path), exist_ok=True)
 
     generation_config = GenerationConfig(
-        max_new_tokens=384,
+        max_new_tokens=args.max_new_tokens,
         do_sample=False,
-        num_beams=8,
+        num_beams=args.num_beams,
+        length_penalty=args.length_penalty,
         early_stopping=True,
         eos_token_id=tokenizer.eos_token_id,
         pad_token_id=tokenizer.pad_token_id,
@@ -231,7 +243,11 @@ def main():
         setup_wandb(args)
 
     # Load the data and the model
-    train_loader, dev_loader, test_loader = load_t5_data(args.batch_size, args.test_batch_size)
+    train_loader, dev_loader, test_loader = load_t5_data(
+        args.batch_size,
+        args.test_batch_size,
+        input_prefix=get_input_prefix(args),
+    )
     model = initialize_model(args)
     optimizer, scheduler = initialize_optimizer_and_scheduler(args, model, len(train_loader))
 

@@ -92,7 +92,7 @@ Design choice & Description \\
 Data processing & I used the provided train/dev/test splits without changing the underlying examples. The main preprocessing step was formatting each natural-language input with the task prefix ``translate English to SQL:'' before tokenization, so that the problem matched T5's text-to-text formulation. The decoder target was the gold SQL query. \\
 Tokenization & I used the default tokenizer from the pretrained checkpoint \texttt{google-t5/t5-small} for both encoder inputs and decoder outputs. The encoder input was the prefixed natural-language query, while the decoder target was the corresponding SQL query. Special tokens were added by the tokenizer, and padding tokens in the decoder targets were masked out of the loss during training by converting them to \texttt{-100}. \\
 Architecture & I fine-tuned the full pretrained \texttt{google-t5/t5-small} encoder-decoder model. I did not freeze any layers, so all model parameters were updated during training. \\
-Hyperparameters & My best model used AdamW with learning rate \texttt{1e-4}, weight decay \texttt{0.01}, batch size \texttt{8}, and test batch size \texttt{8}. I trained for up to 15 epochs with early stopping patience of 4 epochs. For decoding, I used beam search with 8 beams and a maximum generation length of 384 new tokens. \\
+Hyperparameters & My best model used AdamW with learning rate \texttt{1e-3}, weight decay \texttt{0.01}, batch size \texttt{8}, and test batch size \texttt{8}. I used a cosine learning-rate schedule with 1 warmup epoch, trained for up to 20 epochs with early stopping patience of 5 epochs, and kept the default text-to-SQL prompt. For decoding, I used beam search with 8 beams and a maximum generation length of 384 new tokens. \\
 \bottomrule
 \end{tabular}
 \caption{Details of the best-performing T5 model configurations (fine-tuned)}
@@ -120,12 +120,13 @@ Hyperparameters & My best model used AdamW with learning rate \texttt{1e-4}, wei
   
   \multicolumn{3}{l}{T5 fine-tuned} \\
   prompt\_beam & 1.72 & 62.31 \\
-  prompt\_beam\_ep15 & 1.72 & 68.27 \\[5pt]
+  prompt\_beam\_ep15 & 1.72 & 68.27 \\
+  prompt\_beam\_ep20\_warmup\_lr1e3 & 3.00 & 79.40 \\[5pt]
   
   \midrule
   \multicolumn{3}{l}{\textbf{Test Results}} \\
   \midrule
-  T5 fine-tuning & XX.XX & XX.XX \\
+  T5 fine-tuning & 0.00 & 74.00 \\
   \bottomrule
 \end{tabular}  
 \caption{Development and test results. \textcolor{gray}{Use this table to report quantitative results for both dev and test results.}}
@@ -145,7 +146,7 @@ Hyperparameters & My best model used AdamW with learning rate \texttt{1e-4}, wei
     \midrule
     Wrong projection / schema usage  & In some cases the model selected the wrong field, such as predicting a city code instead of a flight id, or referenced aliases that were not introduced properly. & These errors reflect confusion about which entity should be selected and how tables and aliases should be joined. & Observed repeatedly on dev predictions.  \\
     \midrule
-    Malformed or incomplete SQL  & Some queries ended with incomplete conditions or invalid alias references, producing SQL execution errors. & These are syntax or schema-consistency failures where the generated SQL cannot be executed correctly. & For the best dev checkpoint, 17.38\% of generated outputs led to SQL errors.  \\
+    Malformed or incomplete SQL  & Some queries ended with incomplete conditions or invalid alias references, producing SQL execution errors. & These are syntax or schema-consistency failures where the generated SQL cannot be executed correctly. & For the best dev checkpoint, 14.59\% of generated outputs led to SQL errors.  \\
     % \bottomrule
   \end{tabular}
   \label{tab:qualitative}
@@ -156,9 +157,9 @@ Hyperparameters & My best model used AdamW with learning rate \texttt{1e-4}, wei
 \section*{Q7.}
 
 Provide a link to a Google Drive that contains a model checkpoint used to generate outputs you have submitted. 
-\url{https://drive.google.com/file/d/1cFEFnXHdxqVnLvZeRUg4K_T7GtCwxLUi/view?usp=drive_link}
+\url{https://drive.google.com/file/d/1NhSNB1A-FOBkOGaM9xFmft_bRMM8IkvR/view?usp=drive_link}
 
-The submitted test outputs were generated using the best checkpoint from the \texttt{prompt\_beam\_ep15} experiment.
+The submitted test outputs were generated using the best checkpoint from the \texttt{prompt\_beam\_ep20\_warmup\_lr1e3} experiment.
 
 \section*{Extra Credit: }
 \textcolor{gray}{[Optional]}
